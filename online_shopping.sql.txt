@@ -1,0 +1,1520 @@
+mysql> CREATE DATABASE  shopping_management;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> USE shopping_management;
+Database changed
+mysql> CREATE TABLE products (
+    ->     product_id INT PRIMARY KEY,
+    ->     product_name VARCHAR(100) NOT NULL,
+    ->     category VARCHAR(50) NOT NULL,
+    ->     price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
+    ->     stock_quantity INT NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
+    ->     supplier VARCHAR(100) NOT NULL,
+    ->     created_date DATE NOT NULL
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> CREATE TABLE customers (
+    ->     customer_id INT PRIMARY KEY,
+    ->     customer_name VARCHAR(100) NOT NULL,
+    ->     email VARCHAR(100) NOT NULL UNIQUE,
+    ->     city VARCHAR(50) NOT NULL,
+    ->     age INT NOT NULL CHECK (age >= 18),
+    ->     registration_date DATE NOT NULL
+    -> );
+Query OK, 0 rows affected (0.09 sec)
+
+mysql>
+mysql> CREATE TABLE sales (
+    ->     sale_id INT PRIMARY KEY,
+    ->     customer_id INT NOT NULL,
+    ->     product_id INT NOT NULL,
+    ->     quantity INT NOT NULL CHECK (quantity > 0),
+    ->     total_amount DECIMAL(10,2) NOT NULL CHECK (total_amount >= 0),
+    ->     payment_mode VARCHAR(30) NOT NULL DEFAULT 'Cash',
+    ->     sale_date DATE NOT NULL,
+    ->     CONSTRAINT fk_sales_customer FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    ->     CONSTRAINT fk_sales_product FOREIGN KEY (product_id) REFERENCES products(product_id)
+    -> );
+Query OK, 0 rows affected (0.09 sec)
+
+mysql> SHOW DATABASES;
++---------------------+
+| Database            |
++---------------------+
+| college             |
+| college_management  |
+| company_management  |
+| employee            |
+| employee_db         |
+| food                |
+| food1               |
+| forms               |
+| handmade_crafts     |
+| information_schema  |
+| jwt                 |
+| jwt_db              |
+| mysql               |
+| performance_schema  |
+| sha                 |
+| shopping_management |
+| std4                |
+| stud_db             |
+| student             |
+| student47           |
+| studentdb           |
+| sys                 |
++---------------------+
+22 rows in set (0.00 sec)
+
+mysql> USE shopping_management;
+Database changed
+mysql> SHOW TABLES;
++-------------------------------+
+| Tables_in_shopping_management |
++-------------------------------+
+| customers                     |
+| products                      |
+| sales                         |
++-------------------------------+
+3 rows in set (0.00 sec)
+
+mysql> DESCRIBE products;
++----------------+---------------+------+-----+---------+-------+
+| Field          | Type          | Null | Key | Default | Extra |
++----------------+---------------+------+-----+---------+-------+
+| product_id     | int           | NO   | PRI | NULL    |       |
+| product_name   | varchar(100)  | NO   |     | NULL    |       |
+| category       | varchar(50)   | NO   |     | NULL    |       |
+| price          | decimal(10,2) | NO   |     | NULL    |       |
+| stock_quantity | int           | NO   |     | 0       |       |
+| supplier       | varchar(100)  | NO   |     | NULL    |       |
+| created_date   | date          | NO   |     | NULL    |       |
++----------------+---------------+------+-----+---------+-------+
+7 rows in set (0.01 sec)
+
+mysql> DESCRIBE customers;
++-------------------+--------------+------+-----+---------+-------+
+| Field             | Type         | Null | Key | Default | Extra |
++-------------------+--------------+------+-----+---------+-------+
+| customer_id       | int          | NO   | PRI | NULL    |       |
+| customer_name     | varchar(100) | NO   |     | NULL    |       |
+| email             | varchar(100) | NO   | UNI | NULL    |       |
+| city              | varchar(50)  | NO   |     | NULL    |       |
+| age               | int          | NO   |     | NULL    |       |
+| registration_date | date         | NO   |     | NULL    |       |
++-------------------+--------------+------+-----+---------+-------+
+6 rows in set (0.01 sec)
+
+mysql> DESCRIBE sales;
++--------------+---------------+------+-----+---------+-------+
+| Field        | Type          | Null | Key | Default | Extra |
++--------------+---------------+------+-----+---------+-------+
+| sale_id      | int           | NO   | PRI | NULL    |       |
+| customer_id  | int           | NO   | MUL | NULL    |       |
+| product_id   | int           | NO   | MUL | NULL    |       |
+| quantity     | int           | NO   |     | NULL    |       |
+| total_amount | decimal(10,2) | NO   |     | NULL    |       |
+| payment_mode | varchar(30)   | NO   |     | Cash    |       |
+| sale_date    | date          | NO   |     | NULL    |       |
++--------------+---------------+------+-----+---------+-------+
+7 rows in set (0.01 sec)
+
+mysql> INSERT INTO products VALUES
+    -> (1,'Smartphone X','Electronics',25999.00,25,'TechWorld Supplies','2024-01-05'),
+    -> (2,'Smart Phone Case','Accessories',499.00,50,'MobileTech Traders','2024-01-10'),
+    -> (3,'Laptop Pro','Electronics',65999.00,8,'TechWorld Supplies','2024-01-15'),
+    -> (4,'Bluetooth Speaker','Electronics',3499.00,18,'SoundTech India','2024-02-01'),
+    -> (5,'Study Table','Furniture',7999.00,12,'Modern Furniture Co','2024-02-08'),
+    -> (6,'Office Chair','Furniture',5999.00,7,'Modern Furniture Co','2024-02-12'),
+    -> (7,'Cotton Shirt','Clothing',1299.00,40,'Fashion Hub','2024-02-20'),
+    -> (8,'Running Shoes','Clothing',2999.00,15,'SportsTech Store','2024-03-01'),
+    -> (9,'Smart Watch','Electronics',8999.00,9,'TechWorld Supplies','2024-03-08'),
+    -> (10,'Wireless Phone Charger','Electronics',1599.00,30,'MobileTech Traders','2024-03-15'),
+    -> (11,'Water Bottle','Home',399.00,60,'DailyNeeds Suppliers','2024-03-22'),
+    -> (12,'Sofa','Furniture',32999.00,4,'Modern Furniture Co','2024-04-01'),
+    -> (13,'Coffee Maker','Home',4499.00,11,'HomeTech Supplies','2024-04-10'),
+    -> (14,'Skin Care Set','Beauty',1999.00,20,'BeautyTech Distributors','2024-04-18'),
+    -> (15,'Tablet S','Electronics',18999.00,6,'TechWorld Supplies','2024-05-01');
+Query OK, 15 rows affected (0.01 sec)
+Records: 15  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> INSERT INTO customers VALUES
+    -> (1,'Ananya Rao','ananya.rao@example.com','Bangalore',22,'2024-01-12'),
+    -> (2,'Akhil Kumar','akhil.kumar@example.com','Mysore',25,'2024-01-20'),
+    -> (3,'Rohan Das','rohan.das@example.com','Chennai',28,'2024-02-02'),
+    -> (4,'Priya Sharma','priya.sharma@example.com','Mumbai',21,'2024-02-15'),
+    -> (5,'Anand Verma','anand.verma@example.com','Madurai',30,'2024-03-01'),
+    -> (6,'Meena Patel','meena.patel@example.com','Mysore',24,'2024-03-10'),
+    -> (7,'Aruna Singh','aruna.singh@example.com','Bangalore',27,'2024-03-18'),
+    -> (8,'Karan Nair','karan.nair@example.com','Chennai',19,'2024-04-05'),
+    -> (9,'Sneha Reddy','sneha.reddy@example.com','Mumbai',29,'2024-04-15'),
+    -> (10,'Manasa Rao','manasa.rao@example.com','Mangalore',23,'2024-05-02'),
+    -> (11,'Sanjay Iyer','sanjay.iyer@example.com','Hyderabad',31,'2024-05-15'),
+    -> (12,'Divya Menon','divya.menon@example.com','Kochi',26,'2024-06-01'),
+    -> (13,'Farhan Ali','farhan.ali@example.com','Bangalore',24,'2024-06-12'),
+    -> (14,'Nisha Gupta','nisha.gupta@example.com','Pune',20,'2024-07-01'),
+    -> (15,'Vikram Joshi','vikram.joshi@example.com','Delhi',32,'2024-07-15');
+Query OK, 15 rows affected (0.01 sec)
+Records: 15  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> INSERT INTO sales (sale_id, customer_id, product_id, quantity, total_amount, payment_mode, sale_date) VALUES
+    -> (1,1,1,1,25999.00,'UPI','2024-08-01'),
+    -> (2,2,2,2,998.00,'Card','2024-08-02'),
+    -> (3,3,3,1,65999.00,'UPI','2024-08-03'),
+    -> (4,4,4,1,3499.00,'Cash','2024-08-04'),
+    -> (5,5,5,1,7999.00,'Card','2024-08-05'),
+    -> (6,6,6,1,5999.00,'UPI','2024-08-06'),
+    -> (7,7,7,2,2598.00,'Cash','2024-08-07'),
+    -> (8,8,8,1,2999.00,'UPI','2024-08-08'),
+    -> (9,9,9,1,8999.00,'Card','2024-08-09'),
+    -> (10,10,10,2,3198.00,'UPI','2024-08-10'),
+    -> (11,1,11,3,1197.00,'Cash','2024-08-11'),
+    -> (12,2,12,1,32999.00,'Card','2024-08-12'),
+    -> (13,3,13,1,4499.00,'UPI','2024-08-13'),
+    -> (14,4,14,2,3998.00,'Card','2024-08-14'),
+    -> (15,5,15,1,18999.00,'UPI','2024-08-15'),
+    -> (16,6,1,1,25999.00,'Card','2024-09-01'),
+    -> (17,7,3,1,65999.00,'UPI','2024-09-02'),
+    -> (18,8,4,2,6998.00,'Cash','2024-09-03'),
+    -> (19,9,7,1,1299.00,'UPI','2024-09-04'),
+    -> (20,10,8,2,5998.00,'Card','2024-09-05'),
+    -> (21,11,9,1,8999.00,'UPI','2024-09-06'),
+    -> (22,12,10,1,1599.00,'Cash','2024-09-07'),
+    -> (23,13,13,2,8998.00,'Card','2024-09-08'),
+    -> (24,14,14,1,1999.00,'UPI','2024-09-09'),
+    -> (25,15,1,1,25999.00,'Card','2024-09-10');
+Query OK, 25 rows affected (0.01 sec)
+Records: 25  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM products;
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies      | 2024-01-05   |
+|          2 | Smart Phone Case       | Accessories |   499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies      | 2024-01-15   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India         | 2024-02-01   |
+|          5 | Study Table            | Furniture   |  7999.00 |             12 | Modern Furniture Co     | 2024-02-08   |
+|          6 | Office Chair           | Furniture   |  5999.00 |              7 | Modern Furniture Co     | 2024-02-12   |
+|          7 | Cotton Shirt           | Clothing    |  1299.00 |             40 | Fashion Hub             | 2024-02-20   |
+|          8 | Running Shoes          | Clothing    |  2999.00 |             15 | SportsTech Store        | 2024-03-01   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|         11 | Water Bottle           | Home        |   399.00 |             60 | DailyNeeds Suppliers    | 2024-03-22   |
+|         12 | Sofa                   | Furniture   | 32999.00 |              4 | Modern Furniture Co     | 2024-04-01   |
+|         13 | Coffee Maker           | Home        |  4499.00 |             11 | HomeTech Supplies       | 2024-04-10   |
+|         14 | Skin Care Set          | Beauty      |  1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies      | 2024-05-01   |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers;
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+| customer_id | customer_name | email                    | city      | age | registration_date |
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+|           1 | Ananya Rao    | ananya.rao@example.com   | Bangalore |  22 | 2024-01-12        |
+|           2 | Akhil Kumar   | akhil.kumar@example.com  | Mysore    |  25 | 2024-01-20        |
+|           3 | Rohan Das     | rohan.das@example.com    | Chennai   |  28 | 2024-02-02        |
+|           4 | Priya Sharma  | priya.sharma@example.com | Mumbai    |  21 | 2024-02-15        |
+|           5 | Anand Verma   | anand.verma@example.com  | Madurai   |  30 | 2024-03-01        |
+|           6 | Meena Patel   | meena.patel@example.com  | Mysore    |  24 | 2024-03-10        |
+|           7 | Aruna Singh   | aruna.singh@example.com  | Bangalore |  27 | 2024-03-18        |
+|           8 | Karan Nair    | karan.nair@example.com   | Chennai   |  19 | 2024-04-05        |
+|           9 | Sneha Reddy   | sneha.reddy@example.com  | Mumbai    |  29 | 2024-04-15        |
+|          10 | Manasa Rao    | manasa.rao@example.com   | Mangalore |  23 | 2024-05-02        |
+|          11 | Sanjay Iyer   | sanjay.iyer@example.com  | Hyderabad |  31 | 2024-05-15        |
+|          12 | Divya Menon   | divya.menon@example.com  | Kochi     |  26 | 2024-06-01        |
+|          13 | Farhan Ali    | farhan.ali@example.com   | Bangalore |  24 | 2024-06-12        |
+|          14 | Nisha Gupta   | nisha.gupta@example.com  | Pune      |  20 | 2024-07-01        |
+|          15 | Vikram Joshi  | vikram.joshi@example.com | Delhi     |  32 | 2024-07-15        |
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM sales;
++---------+-------------+------------+----------+--------------+--------------+------------+
+| sale_id | customer_id | product_id | quantity | total_amount | payment_mode | sale_date  |
++---------+-------------+------------+----------+--------------+--------------+------------+
+|       1 |           1 |          1 |        1 |     25999.00 | UPI          | 2024-08-01 |
+|       2 |           2 |          2 |        2 |       998.00 | Card         | 2024-08-02 |
+|       3 |           3 |          3 |        1 |     65999.00 | UPI          | 2024-08-03 |
+|       4 |           4 |          4 |        1 |      3499.00 | Cash         | 2024-08-04 |
+|       5 |           5 |          5 |        1 |      7999.00 | Card         | 2024-08-05 |
+|       6 |           6 |          6 |        1 |      5999.00 | UPI          | 2024-08-06 |
+|       7 |           7 |          7 |        2 |      2598.00 | Cash         | 2024-08-07 |
+|       8 |           8 |          8 |        1 |      2999.00 | UPI          | 2024-08-08 |
+|       9 |           9 |          9 |        1 |      8999.00 | Card         | 2024-08-09 |
+|      10 |          10 |         10 |        2 |      3198.00 | UPI          | 2024-08-10 |
+|      11 |           1 |         11 |        3 |      1197.00 | Cash         | 2024-08-11 |
+|      12 |           2 |         12 |        1 |     32999.00 | Card         | 2024-08-12 |
+|      13 |           3 |         13 |        1 |      4499.00 | UPI          | 2024-08-13 |
+|      14 |           4 |         14 |        2 |      3998.00 | Card         | 2024-08-14 |
+|      15 |           5 |         15 |        1 |     18999.00 | UPI          | 2024-08-15 |
+|      16 |           6 |          1 |        1 |     25999.00 | Card         | 2024-09-01 |
+|      17 |           7 |          3 |        1 |     65999.00 | UPI          | 2024-09-02 |
+|      18 |           8 |          4 |        2 |      6998.00 | Cash         | 2024-09-03 |
+|      19 |           9 |          7 |        1 |      1299.00 | UPI          | 2024-09-04 |
+|      20 |          10 |          8 |        2 |      5998.00 | Card         | 2024-09-05 |
+|      21 |          11 |          9 |        1 |      8999.00 | UPI          | 2024-09-06 |
+|      22 |          12 |         10 |        1 |      1599.00 | Cash         | 2024-09-07 |
+|      23 |          13 |         13 |        2 |      8998.00 | Card         | 2024-09-08 |
+|      24 |          14 |         14 |        1 |      1999.00 | UPI          | 2024-09-09 |
+|      25 |          15 |          1 |        1 |     25999.00 | Card         | 2024-09-10 |
++---------+-------------+------------+----------+--------------+--------------+------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products;
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies      | 2024-01-05   |
+|          2 | Smart Phone Case       | Accessories |   499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies      | 2024-01-15   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India         | 2024-02-01   |
+|          5 | Study Table            | Furniture   |  7999.00 |             12 | Modern Furniture Co     | 2024-02-08   |
+|          6 | Office Chair           | Furniture   |  5999.00 |              7 | Modern Furniture Co     | 2024-02-12   |
+|          7 | Cotton Shirt           | Clothing    |  1299.00 |             40 | Fashion Hub             | 2024-02-20   |
+|          8 | Running Shoes          | Clothing    |  2999.00 |             15 | SportsTech Store        | 2024-03-01   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|         11 | Water Bottle           | Home        |   399.00 |             60 | DailyNeeds Suppliers    | 2024-03-22   |
+|         12 | Sofa                   | Furniture   | 32999.00 |              4 | Modern Furniture Co     | 2024-04-01   |
+|         13 | Coffee Maker           | Home        |  4499.00 |             11 | HomeTech Supplies       | 2024-04-10   |
+|         14 | Skin Care Set          | Beauty      |  1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies      | 2024-05-01   |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT product_name, price FROM products;
++------------------------+----------+
+| product_name           | price    |
++------------------------+----------+
+| Smartphone X           | 25999.00 |
+| Smart Phone Case       |   499.00 |
+| Laptop Pro             | 65999.00 |
+| Bluetooth Speaker      |  3499.00 |
+| Study Table            |  7999.00 |
+| Office Chair           |  5999.00 |
+| Cotton Shirt           |  1299.00 |
+| Running Shoes          |  2999.00 |
+| Smart Watch            |  8999.00 |
+| Wireless Phone Charger |  1599.00 |
+| Water Bottle           |   399.00 |
+| Sofa                   | 32999.00 |
+| Coffee Maker           |  4499.00 |
+| Skin Care Set          |  1999.00 |
+| Tablet S               | 18999.00 |
++------------------------+----------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT DISTINCT category FROM products;
++-------------+
+| category    |
++-------------+
+| Electronics |
+| Accessories |
+| Furniture   |
+| Clothing    |
+| Home        |
+| Beauty      |
++-------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE price > 5000;
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name | category    | price    | stock_quantity | supplier            | created_date |
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X | Electronics | 25999.00 |             25 | TechWorld Supplies  | 2024-01-05   |
+|          3 | Laptop Pro   | Electronics | 65999.00 |              8 | TechWorld Supplies  | 2024-01-15   |
+|          5 | Study Table  | Furniture   |  7999.00 |             12 | Modern Furniture Co | 2024-02-08   |
+|          6 | Office Chair | Furniture   |  5999.00 |              7 | Modern Furniture Co | 2024-02-12   |
+|          9 | Smart Watch  | Electronics |  8999.00 |              9 | TechWorld Supplies  | 2024-03-08   |
+|         12 | Sofa         | Furniture   | 32999.00 |              4 | Modern Furniture Co | 2024-04-01   |
+|         15 | Tablet S     | Electronics | 18999.00 |              6 | TechWorld Supplies  | 2024-05-01   |
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+7 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE price > 2000;
++------------+-------------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name      | category    | price    | stock_quantity | supplier            | created_date |
++------------+-------------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X      | Electronics | 25999.00 |             25 | TechWorld Supplies  | 2024-01-05   |
+|          3 | Laptop Pro        | Electronics | 65999.00 |              8 | TechWorld Supplies  | 2024-01-15   |
+|          4 | Bluetooth Speaker | Electronics |  3499.00 |             18 | SoundTech India     | 2024-02-01   |
+|          5 | Study Table       | Furniture   |  7999.00 |             12 | Modern Furniture Co | 2024-02-08   |
+|          6 | Office Chair      | Furniture   |  5999.00 |              7 | Modern Furniture Co | 2024-02-12   |
+|          8 | Running Shoes     | Clothing    |  2999.00 |             15 | SportsTech Store    | 2024-03-01   |
+|          9 | Smart Watch       | Electronics |  8999.00 |              9 | TechWorld Supplies  | 2024-03-08   |
+|         12 | Sofa              | Furniture   | 32999.00 |              4 | Modern Furniture Co | 2024-04-01   |
+|         13 | Coffee Maker      | Home        |  4499.00 |             11 | HomeTech Supplies   | 2024-04-10   |
+|         15 | Tablet S          | Electronics | 18999.00 |              6 | TechWorld Supplies  | 2024-05-01   |
++------------+-------------------+-------------+----------+----------------+---------------------+--------------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE category = 'Electronics';
++------------+------------------------+-------------+----------+----------------+--------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier           | created_date |
++------------+------------------------+-------------+----------+----------------+--------------------+--------------+
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies | 2024-01-05   |
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies | 2024-01-15   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India    | 2024-02-01   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies | 2024-03-08   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders | 2024-03-15   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies | 2024-05-01   |
++------------+------------------------+-------------+----------+----------------+--------------------+--------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE stock_quantity < 10;
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name | category    | price    | stock_quantity | supplier            | created_date |
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+|          3 | Laptop Pro   | Electronics | 65999.00 |              8 | TechWorld Supplies  | 2024-01-15   |
+|          6 | Office Chair | Furniture   |  5999.00 |              7 | Modern Furniture Co | 2024-02-12   |
+|          9 | Smart Watch  | Electronics |  8999.00 |              9 | TechWorld Supplies  | 2024-03-08   |
+|         12 | Sofa         | Furniture   | 32999.00 |              4 | Modern Furniture Co | 2024-04-01   |
+|         15 | Tablet S     | Electronics | 18999.00 |              6 | TechWorld Supplies  | 2024-05-01   |
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE category = 'Electronics' AND price > 10000;
++------------+--------------+-------------+----------+----------------+--------------------+--------------+
+| product_id | product_name | category    | price    | stock_quantity | supplier           | created_date |
++------------+--------------+-------------+----------+----------------+--------------------+--------------+
+|          1 | Smartphone X | Electronics | 25999.00 |             25 | TechWorld Supplies | 2024-01-05   |
+|          3 | Laptop Pro   | Electronics | 65999.00 |              8 | TechWorld Supplies | 2024-01-15   |
+|         15 | Tablet S     | Electronics | 18999.00 |              6 | TechWorld Supplies | 2024-05-01   |
++------------+--------------+-------------+----------+----------------+--------------------+--------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE category = 'Electronics' OR category = 'Furniture';
++------------+------------------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier            | created_date |
++------------+------------------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies  | 2024-01-05   |
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies  | 2024-01-15   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India     | 2024-02-01   |
+|          5 | Study Table            | Furniture   |  7999.00 |             12 | Modern Furniture Co | 2024-02-08   |
+|          6 | Office Chair           | Furniture   |  5999.00 |              7 | Modern Furniture Co | 2024-02-12   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies  | 2024-03-08   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders  | 2024-03-15   |
+|         12 | Sofa                   | Furniture   | 32999.00 |              4 | Modern Furniture Co | 2024-04-01   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies  | 2024-05-01   |
++------------+------------------------+-------------+----------+----------------+---------------------+--------------+
+9 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE NOT category = 'Clothing';
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies      | 2024-01-05   |
+|          2 | Smart Phone Case       | Accessories |   499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies      | 2024-01-15   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India         | 2024-02-01   |
+|          5 | Study Table            | Furniture   |  7999.00 |             12 | Modern Furniture Co     | 2024-02-08   |
+|          6 | Office Chair           | Furniture   |  5999.00 |              7 | Modern Furniture Co     | 2024-02-12   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|         11 | Water Bottle           | Home        |   399.00 |             60 | DailyNeeds Suppliers    | 2024-03-22   |
+|         12 | Sofa                   | Furniture   | 32999.00 |              4 | Modern Furniture Co     | 2024-04-01   |
+|         13 | Coffee Maker           | Home        |  4499.00 |             11 | HomeTech Supplies       | 2024-04-10   |
+|         14 | Skin Care Set          | Beauty      |  1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies      | 2024-05-01   |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+13 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE product_name LIKE 'S%';
++------------+------------------+-------------+----------+----------------+-------------------------+--------------+
+| product_id | product_name     | category    | price    | stock_quantity | supplier                | created_date |
++------------+------------------+-------------+----------+----------------+-------------------------+--------------+
+|          1 | Smartphone X     | Electronics | 25999.00 |             25 | TechWorld Supplies      | 2024-01-05   |
+|          2 | Smart Phone Case | Accessories |   499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|          5 | Study Table      | Furniture   |  7999.00 |             12 | Modern Furniture Co     | 2024-02-08   |
+|          9 | Smart Watch      | Electronics |  8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|         12 | Sofa             | Furniture   | 32999.00 |              4 | Modern Furniture Co     | 2024-04-01   |
+|         14 | Skin Care Set    | Beauty      |  1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
++------------+------------------+-------------+----------+----------------+-------------------------+--------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE product_name LIKE '%e';
++------------+------------------+-------------+---------+----------------+----------------------+--------------+
+| product_id | product_name     | category    | price   | stock_quantity | supplier             | created_date |
++------------+------------------+-------------+---------+----------------+----------------------+--------------+
+|          2 | Smart Phone Case | Accessories |  499.00 |             50 | MobileTech Traders   | 2024-01-10   |
+|          5 | Study Table      | Furniture   | 7999.00 |             12 | Modern Furniture Co  | 2024-02-08   |
+|         11 | Water Bottle     | Home        |  399.00 |             60 | DailyNeeds Suppliers | 2024-03-22   |
++------------+------------------+-------------+---------+----------------+----------------------+--------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE product_name LIKE '%Phone%';
++------------+------------------------+-------------+----------+----------------+--------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier           | created_date |
++------------+------------------------+-------------+----------+----------------+--------------------+--------------+
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies | 2024-01-05   |
+|          2 | Smart Phone Case       | Accessories |   499.00 |             50 | MobileTech Traders | 2024-01-10   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders | 2024-03-15   |
++------------+------------------------+-------------+----------+----------------+--------------------+--------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE product_name LIKE 'A%';
+Empty set (0.00 sec)
+
+mysql> SELECT * FROM customers WHERE city IN ('Bangalore','Chennai','Mysore');
++-------------+---------------+-------------------------+-----------+-----+-------------------+
+| customer_id | customer_name | email                   | city      | age | registration_date |
++-------------+---------------+-------------------------+-----------+-----+-------------------+
+|           1 | Ananya Rao    | ananya.rao@example.com  | Bangalore |  22 | 2024-01-12        |
+|           2 | Akhil Kumar   | akhil.kumar@example.com | Mysore    |  25 | 2024-01-20        |
+|           3 | Rohan Das     | rohan.das@example.com   | Chennai   |  28 | 2024-02-02        |
+|           6 | Meena Patel   | meena.patel@example.com | Mysore    |  24 | 2024-03-10        |
+|           7 | Aruna Singh   | aruna.singh@example.com | Bangalore |  27 | 2024-03-18        |
+|           8 | Karan Nair    | karan.nair@example.com  | Chennai   |  19 | 2024-04-05        |
+|          13 | Farhan Ali    | farhan.ali@example.com  | Bangalore |  24 | 2024-06-12        |
++-------------+---------------+-------------------------+-----------+-----+-------------------+
+7 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE price BETWEEN 1000 AND 10000;
++------------+------------------------+-------------+---------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price   | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+---------+----------------+-------------------------+--------------+
+|          4 | Bluetooth Speaker      | Electronics | 3499.00 |             18 | SoundTech India         | 2024-02-01   |
+|          5 | Study Table            | Furniture   | 7999.00 |             12 | Modern Furniture Co     | 2024-02-08   |
+|          6 | Office Chair           | Furniture   | 5999.00 |              7 | Modern Furniture Co     | 2024-02-12   |
+|          7 | Cotton Shirt           | Clothing    | 1299.00 |             40 | Fashion Hub             | 2024-02-20   |
+|          8 | Running Shoes          | Clothing    | 2999.00 |             15 | SportsTech Store        | 2024-03-01   |
+|          9 | Smart Watch            | Electronics | 8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|         10 | Wireless Phone Charger | Electronics | 1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|         13 | Coffee Maker           | Home        | 4499.00 |             11 | HomeTech Supplies       | 2024-04-10   |
+|         14 | Skin Care Set          | Beauty      | 1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
++------------+------------------------+-------------+---------+----------------+-------------------------+--------------+
+9 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers WHERE age BETWEEN 20 AND 30;
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+| customer_id | customer_name | email                    | city      | age | registration_date |
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+|           1 | Ananya Rao    | ananya.rao@example.com   | Bangalore |  22 | 2024-01-12        |
+|           2 | Akhil Kumar   | akhil.kumar@example.com  | Mysore    |  25 | 2024-01-20        |
+|           3 | Rohan Das     | rohan.das@example.com    | Chennai   |  28 | 2024-02-02        |
+|           4 | Priya Sharma  | priya.sharma@example.com | Mumbai    |  21 | 2024-02-15        |
+|           5 | Anand Verma   | anand.verma@example.com  | Madurai   |  30 | 2024-03-01        |
+|           6 | Meena Patel   | meena.patel@example.com  | Mysore    |  24 | 2024-03-10        |
+|           7 | Aruna Singh   | aruna.singh@example.com  | Bangalore |  27 | 2024-03-18        |
+|           9 | Sneha Reddy   | sneha.reddy@example.com  | Mumbai    |  29 | 2024-04-15        |
+|          10 | Manasa Rao    | manasa.rao@example.com   | Mangalore |  23 | 2024-05-02        |
+|          12 | Divya Menon   | divya.menon@example.com  | Kochi     |  26 | 2024-06-01        |
+|          13 | Farhan Ali    | farhan.ali@example.com   | Bangalore |  24 | 2024-06-12        |
+|          14 | Nisha Gupta   | nisha.gupta@example.com  | Pune      |  20 | 2024-07-01        |
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+12 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE supplier LIKE '%Tech%';
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies      | 2024-01-05   |
+|          2 | Smart Phone Case       | Accessories |   499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies      | 2024-01-15   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India         | 2024-02-01   |
+|          8 | Running Shoes          | Clothing    |  2999.00 |             15 | SportsTech Store        | 2024-03-01   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|         13 | Coffee Maker           | Home        |  4499.00 |             11 | HomeTech Supplies       | 2024-04-10   |
+|         14 | Skin Care Set          | Beauty      |  1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies      | 2024-05-01   |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price ASC;
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+|         11 | Water Bottle           | Home        |   399.00 |             60 | DailyNeeds Suppliers    | 2024-03-22   |
+|          2 | Smart Phone Case       | Accessories |   499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|          7 | Cotton Shirt           | Clothing    |  1299.00 |             40 | Fashion Hub             | 2024-02-20   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|         14 | Skin Care Set          | Beauty      |  1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
+|          8 | Running Shoes          | Clothing    |  2999.00 |             15 | SportsTech Store        | 2024-03-01   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India         | 2024-02-01   |
+|         13 | Coffee Maker           | Home        |  4499.00 |             11 | HomeTech Supplies       | 2024-04-10   |
+|          6 | Office Chair           | Furniture   |  5999.00 |              7 | Modern Furniture Co     | 2024-02-12   |
+|          5 | Study Table            | Furniture   |  7999.00 |             12 | Modern Furniture Co     | 2024-02-08   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies      | 2024-05-01   |
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies      | 2024-01-05   |
+|         12 | Sofa                   | Furniture   | 32999.00 |              4 | Modern Furniture Co     | 2024-04-01   |
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies      | 2024-01-15   |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price DESC;
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies      | 2024-01-15   |
+|         12 | Sofa                   | Furniture   | 32999.00 |              4 | Modern Furniture Co     | 2024-04-01   |
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies      | 2024-01-05   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies      | 2024-05-01   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|          5 | Study Table            | Furniture   |  7999.00 |             12 | Modern Furniture Co     | 2024-02-08   |
+|          6 | Office Chair           | Furniture   |  5999.00 |              7 | Modern Furniture Co     | 2024-02-12   |
+|         13 | Coffee Maker           | Home        |  4499.00 |             11 | HomeTech Supplies       | 2024-04-10   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India         | 2024-02-01   |
+|          8 | Running Shoes          | Clothing    |  2999.00 |             15 | SportsTech Store        | 2024-03-01   |
+|         14 | Skin Care Set          | Beauty      |  1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|          7 | Cotton Shirt           | Clothing    |  1299.00 |             40 | Fashion Hub             | 2024-02-20   |
+|          2 | Smart Phone Case       | Accessories |   499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|         11 | Water Bottle           | Home        |   399.00 |             60 | DailyNeeds Suppliers    | 2024-03-22   |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price DESC LIMIT 5;
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name | category    | price    | stock_quantity | supplier            | created_date |
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+|          3 | Laptop Pro   | Electronics | 65999.00 |              8 | TechWorld Supplies  | 2024-01-15   |
+|         12 | Sofa         | Furniture   | 32999.00 |              4 | Modern Furniture Co | 2024-04-01   |
+|          1 | Smartphone X | Electronics | 25999.00 |             25 | TechWorld Supplies  | 2024-01-05   |
+|         15 | Tablet S     | Electronics | 18999.00 |              6 | TechWorld Supplies  | 2024-05-01   |
+|          9 | Smart Watch  | Electronics |  8999.00 |              9 | TechWorld Supplies  | 2024-03-08   |
++------------+--------------+-------------+----------+----------------+---------------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price ASC LIMIT 5;
++------------+------------------------+-------------+---------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price   | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+---------+----------------+-------------------------+--------------+
+|         11 | Water Bottle           | Home        |  399.00 |             60 | DailyNeeds Suppliers    | 2024-03-22   |
+|          2 | Smart Phone Case       | Accessories |  499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|          7 | Cotton Shirt           | Clothing    | 1299.00 |             40 | Fashion Hub             | 2024-02-20   |
+|         10 | Wireless Phone Charger | Electronics | 1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|         14 | Skin Care Set          | Beauty      | 1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
++------------+------------------------+-------------+---------+----------------+-------------------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers ORDER BY customer_name ASC;
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+| customer_id | customer_name | email                    | city      | age | registration_date |
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+|           2 | Akhil Kumar   | akhil.kumar@example.com  | Mysore    |  25 | 2024-01-20        |
+|           5 | Anand Verma   | anand.verma@example.com  | Madurai   |  30 | 2024-03-01        |
+|           1 | Ananya Rao    | ananya.rao@example.com   | Bangalore |  22 | 2024-01-12        |
+|           7 | Aruna Singh   | aruna.singh@example.com  | Bangalore |  27 | 2024-03-18        |
+|          12 | Divya Menon   | divya.menon@example.com  | Kochi     |  26 | 2024-06-01        |
+|          13 | Farhan Ali    | farhan.ali@example.com   | Bangalore |  24 | 2024-06-12        |
+|           8 | Karan Nair    | karan.nair@example.com   | Chennai   |  19 | 2024-04-05        |
+|          10 | Manasa Rao    | manasa.rao@example.com   | Mangalore |  23 | 2024-05-02        |
+|           6 | Meena Patel   | meena.patel@example.com  | Mysore    |  24 | 2024-03-10        |
+|          14 | Nisha Gupta   | nisha.gupta@example.com  | Pune      |  20 | 2024-07-01        |
+|           4 | Priya Sharma  | priya.sharma@example.com | Mumbai    |  21 | 2024-02-15        |
+|           3 | Rohan Das     | rohan.das@example.com    | Chennai   |  28 | 2024-02-02        |
+|          11 | Sanjay Iyer   | sanjay.iyer@example.com  | Hyderabad |  31 | 2024-05-15        |
+|           9 | Sneha Reddy   | sneha.reddy@example.com  | Mumbai    |  29 | 2024-04-15        |
+|          15 | Vikram Joshi  | vikram.joshi@example.com | Delhi     |  32 | 2024-07-15        |
++-------------+---------------+--------------------------+-----------+-----+-------------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM sales ORDER BY sale_date DESC, sale_id DESC LIMIT 10;
++---------+-------------+------------+----------+--------------+--------------+------------+
+| sale_id | customer_id | product_id | quantity | total_amount | payment_mode | sale_date  |
++---------+-------------+------------+----------+--------------+--------------+------------+
+|      25 |          15 |          1 |        1 |     25999.00 | Card         | 2024-09-10 |
+|      24 |          14 |         14 |        1 |      1999.00 | UPI          | 2024-09-09 |
+|      23 |          13 |         13 |        2 |      8998.00 | Card         | 2024-09-08 |
+|      22 |          12 |         10 |        1 |      1599.00 | Cash         | 2024-09-07 |
+|      21 |          11 |          9 |        1 |      8999.00 | UPI          | 2024-09-06 |
+|      20 |          10 |          8 |        2 |      5998.00 | Card         | 2024-09-05 |
+|      19 |           9 |          7 |        1 |      1299.00 | UPI          | 2024-09-04 |
+|      18 |           8 |          4 |        2 |      6998.00 | Cash         | 2024-09-03 |
+|      17 |           7 |          3 |        1 |     65999.00 | UPI          | 2024-09-02 |
+|      16 |           6 |          1 |        1 |     25999.00 | Card         | 2024-09-01 |
++---------+-------------+------------+----------+--------------+--------------+------------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY stock_quantity ASC;
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+| product_id | product_name           | category    | price    | stock_quantity | supplier                | created_date |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+|         12 | Sofa                   | Furniture   | 32999.00 |              4 | Modern Furniture Co     | 2024-04-01   |
+|         15 | Tablet S               | Electronics | 18999.00 |              6 | TechWorld Supplies      | 2024-05-01   |
+|          6 | Office Chair           | Furniture   |  5999.00 |              7 | Modern Furniture Co     | 2024-02-12   |
+|          3 | Laptop Pro             | Electronics | 65999.00 |              8 | TechWorld Supplies      | 2024-01-15   |
+|          9 | Smart Watch            | Electronics |  8999.00 |              9 | TechWorld Supplies      | 2024-03-08   |
+|         13 | Coffee Maker           | Home        |  4499.00 |             11 | HomeTech Supplies       | 2024-04-10   |
+|          5 | Study Table            | Furniture   |  7999.00 |             12 | Modern Furniture Co     | 2024-02-08   |
+|          8 | Running Shoes          | Clothing    |  2999.00 |             15 | SportsTech Store        | 2024-03-01   |
+|          4 | Bluetooth Speaker      | Electronics |  3499.00 |             18 | SoundTech India         | 2024-02-01   |
+|         14 | Skin Care Set          | Beauty      |  1999.00 |             20 | BeautyTech Distributors | 2024-04-18   |
+|          1 | Smartphone X           | Electronics | 25999.00 |             25 | TechWorld Supplies      | 2024-01-05   |
+|         10 | Wireless Phone Charger | Electronics |  1599.00 |             30 | MobileTech Traders      | 2024-03-15   |
+|          7 | Cotton Shirt           | Clothing    |  1299.00 |             40 | Fashion Hub             | 2024-02-20   |
+|          2 | Smart Phone Case       | Accessories |   499.00 |             50 | MobileTech Traders      | 2024-01-10   |
+|         11 | Water Bottle           | Home        |   399.00 |             60 | DailyNeeds Suppliers    | 2024-03-22   |
++------------+------------------------+-------------+----------+----------------+-------------------------+--------------+
+15 rows in set (0.00 sec)
+
+mysql> UPDATE products SET price = 26999.00 WHERE product_id = 1;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql>
+mysql> UPDATE products SET price = price * 1.10 WHERE category = 'Electronics';
+Query OK, 6 rows affected (0.01 sec)
+Rows matched: 6  Changed: 6  Warnings: 0
+
+mysql> UPDATE products SET stock_quantity = 35 WHERE product_id = 2;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE customers SET city = 'Hyderabad' WHERE customer_id = 1;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE customers SET email = 'ananya.new@example.com' WHERE customer_id = 1;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE sales SET payment_mode = 'UPI' WHERE sale_id = 2;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> ALTER TABLE products ADD COLUMN discount_percentage DECIMAL(5,2) NOT NULL DEFAULT 0.00;
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE customers ADD COLUMN mobile_number VARCHAR(15);
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products MODIFY supplier VARCHAR(150) NOT NULL;
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products RENAME COLUMN created_date TO product_added_date;
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products ADD COLUMN product_status VARCHAR(20) NOT NULL DEFAULT 'Available';
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> DESCRIBE products;
++---------------------+---------------+------+-----+-----------+-------+
+| Field               | Type          | Null | Key | Default   | Extra |
++---------------------+---------------+------+-----+-----------+-------+
+| product_id          | int           | NO   | PRI | NULL      |       |
+| product_name        | varchar(100)  | NO   |     | NULL      |       |
+| category            | varchar(50)   | NO   |     | NULL      |       |
+| price               | decimal(10,2) | NO   |     | NULL      |       |
+| stock_quantity      | int           | NO   |     | 0         |       |
+| supplier            | varchar(150)  | NO   |     | NULL      |       |
+| product_added_date  | date          | NO   |     | NULL      |       |
+| discount_percentage | decimal(5,2)  | NO   |     | 0.00      |       |
+| product_status      | varchar(20)   | NO   |     | Available |       |
++---------------------+---------------+------+-----+-----------+-------+
+9 rows in set (0.00 sec)
+
+mysql> DESCRIBE customers;
++-------------------+--------------+------+-----+---------+-------+
+| Field             | Type         | Null | Key | Default | Extra |
++-------------------+--------------+------+-----+---------+-------+
+| customer_id       | int          | NO   | PRI | NULL    |       |
+| customer_name     | varchar(100) | NO   |     | NULL    |       |
+| email             | varchar(100) | NO   | UNI | NULL    |       |
+| city              | varchar(50)  | NO   |     | NULL    |       |
+| age               | int          | NO   |     | NULL    |       |
+| registration_date | date         | NO   |     | NULL    |       |
+| mobile_number     | varchar(15)  | YES  |     | NULL    |       |
++-------------------+--------------+------+-----+---------+-------+
+7 rows in set (0.00 sec)
+
+mysql> SELECT COUNT(*) AS total_products FROM products;
++----------------+
+| total_products |
++----------------+
+|             15 |
++----------------+
+1 row in set (0.01 sec)
+
+mysql> SELECT COUNT(*) AS total_customers FROM customers;
++-----------------+
+| total_customers |
++-----------------+
+|              15 |
++-----------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT COUNT(*) AS total_sales FROM sales;
++-------------+
+| total_sales |
++-------------+
+|          25 |
++-------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT SUM(total_amount) AS total_revenue FROM sales;
++---------------+
+| total_revenue |
++---------------+
+|     343866.00 |
++---------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT AVG(price) AS average_product_price FROM products;
++-----------------------+
+| average_product_price |
++-----------------------+
+|          13159.626667 |
++-----------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT MAX(price) AS highest_product_price FROM products;
++-----------------------+
+| highest_product_price |
++-----------------------+
+|              72598.90 |
++-----------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT MIN(price) AS highest_product_price FROM products;
++-----------------------+
+| highest_product_price |
++-----------------------+
+|                399.00 |
++-----------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT MIN(price) AS lowest_product_price FROM products;
++----------------------+
+| lowest_product_price |
++----------------------+
+|               399.00 |
++----------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT MAX(total_amount) AS highest_sales_transaction FROM sales;
++---------------------------+
+| highest_sales_transaction |
++---------------------------+
+|                  65999.00 |
++---------------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT SUM(quantity) AS total_quantity_sold FROM sales;
++---------------------+
+| total_quantity_sold |
++---------------------+
+|                  34 |
++---------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT AVG(total_amount) AS average_transaction_value FROM sales;
++---------------------------+
+| average_transaction_value |
++---------------------------+
+|              13754.640000 |
++---------------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT category, COUNT(*) AS product_count FROM products GROUP BY category;
++-------------+---------------+
+| category    | product_count |
++-------------+---------------+
+| Electronics |             6 |
+| Accessories |             1 |
+| Furniture   |             3 |
+| Clothing    |             2 |
+| Home        |             2 |
+| Beauty      |             1 |
++-------------+---------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT category, AVG(price) AS average_price FROM products GROUP BY category;
++-------------+---------------+
+| category    | average_price |
++-------------+---------------+
+| Electronics |  23117.233333 |
+| Accessories |    499.000000 |
+| Furniture   |  15665.666667 |
+| Clothing    |   2149.000000 |
+| Home        |   2449.000000 |
+| Beauty      |   1999.000000 |
++-------------+---------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT category, SUM(stock_quantity) AS total_stock FROM products GROUP BY category;
++-------------+-------------+
+| category    | total_stock |
++-------------+-------------+
+| Electronics |          96 |
+| Accessories |          35 |
+| Furniture   |          23 |
+| Clothing    |          55 |
+| Home        |          71 |
+| Beauty      |          20 |
++-------------+-------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT p.category, SUM(s.total_amount) AS category_revenue
+    -> ;
+ERROR 1109 (42S02): Unknown table 'p' in field list
+mysql> SELECT p.category, SUM(s.total_amount) AS category_revenue
+    -> FROM products p INNER JOIN sales s ON p.product_id = s.product_id
+    -> GROUP BY p.category;
++-------------+------------------+
+| category    | category_revenue |
++-------------+------------------+
+| Electronics |        262286.00 |
+| Accessories |           998.00 |
+| Furniture   |         46997.00 |
+| Clothing    |         12894.00 |
+| Home        |         14694.00 |
+| Beauty      |          5997.00 |
++-------------+------------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT payment_mode, COUNT(*) AS transaction_count FROM sales GROUP BY payment_mode;
++--------------+-------------------+
+| payment_mode | transaction_count |
++--------------+-------------------+
+| UPI          |                12 |
+| Cash         |                 5 |
+| Card         |                 8 |
++--------------+-------------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, SUM(s.quantity) AS total_sold
+    -> FROM products p LEFT JOIN sales s ON p.product_id = s.product_id
+    -> GROUP BY p.product_id, p.product_name;
++------------------------+------------+
+| product_name           | total_sold |
++------------------------+------------+
+| Smartphone X           |          3 |
+| Smart Phone Case       |          2 |
+| Laptop Pro             |          2 |
+| Bluetooth Speaker      |          3 |
+| Study Table            |          1 |
+| Office Chair           |          1 |
+| Cotton Shirt           |          3 |
+| Running Shoes          |          3 |
+| Smart Watch            |          2 |
+| Wireless Phone Charger |          3 |
+| Water Bottle           |          3 |
+| Sofa                   |          1 |
+| Coffee Maker           |          3 |
+| Skin Care Set          |          3 |
+| Tablet S               |          1 |
++------------------------+------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT category, COUNT(*) AS product_count FROM products GROUP BY category HAVING COUNT(*) > 3;
++-------------+---------------+
+| category    | product_count |
++-------------+---------------+
+| Electronics |             6 |
++-------------+---------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT p.product_name, SUM(s.quantity) AS total_sold
+    -> FROM products p INNER JOIN sales s ON p.product_id = s.product_id
+    -> GROUP BY p.product_id, p.product_name HAVING SUM(s.quantity) > 5;
+Empty set (0.00 sec)
+
+mysql> SELECT payment_mode, COUNT(*) AS transaction_count FROM sales GROUP BY payment_mode HAVING COUNT(*) > 5;
++--------------+-------------------+
+| payment_mode | transaction_count |
++--------------+-------------------+
+| UPI          |                12 |
+| Card         |                 8 |
++--------------+-------------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, s.sale_id, s.sale_date, s.quantity, s.total_amount
+    -> FROM customers c INNER JOIN sales s ON c.customer_id = s.customer_id;
++---------------+---------+------------+----------+--------------+
+| customer_name | sale_id | sale_date  | quantity | total_amount |
++---------------+---------+------------+----------+--------------+
+| Ananya Rao    |       1 | 2024-08-01 |        1 |     25999.00 |
+| Ananya Rao    |      11 | 2024-08-11 |        3 |      1197.00 |
+| Akhil Kumar   |       2 | 2024-08-02 |        2 |       998.00 |
+| Akhil Kumar   |      12 | 2024-08-12 |        1 |     32999.00 |
+| Rohan Das     |       3 | 2024-08-03 |        1 |     65999.00 |
+| Rohan Das     |      13 | 2024-08-13 |        1 |      4499.00 |
+| Priya Sharma  |       4 | 2024-08-04 |        1 |      3499.00 |
+| Priya Sharma  |      14 | 2024-08-14 |        2 |      3998.00 |
+| Anand Verma   |       5 | 2024-08-05 |        1 |      7999.00 |
+| Anand Verma   |      15 | 2024-08-15 |        1 |     18999.00 |
+| Meena Patel   |       6 | 2024-08-06 |        1 |      5999.00 |
+| Meena Patel   |      16 | 2024-09-01 |        1 |     25999.00 |
+| Aruna Singh   |       7 | 2024-08-07 |        2 |      2598.00 |
+| Aruna Singh   |      17 | 2024-09-02 |        1 |     65999.00 |
+| Karan Nair    |       8 | 2024-08-08 |        1 |      2999.00 |
+| Karan Nair    |      18 | 2024-09-03 |        2 |      6998.00 |
+| Sneha Reddy   |       9 | 2024-08-09 |        1 |      8999.00 |
+| Sneha Reddy   |      19 | 2024-09-04 |        1 |      1299.00 |
+| Manasa Rao    |      10 | 2024-08-10 |        2 |      3198.00 |
+| Manasa Rao    |      20 | 2024-09-05 |        2 |      5998.00 |
+| Sanjay Iyer   |      21 | 2024-09-06 |        1 |      8999.00 |
+| Divya Menon   |      22 | 2024-09-07 |        1 |      1599.00 |
+| Farhan Ali    |      23 | 2024-09-08 |        2 |      8998.00 |
+| Nisha Gupta   |      24 | 2024-09-09 |        1 |      1999.00 |
+| Vikram Joshi  |      25 | 2024-09-10 |        1 |     25999.00 |
++---------------+---------+------------+----------+--------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, s.quantity FROM products p INNER JOIN sales s ON p.product_id = s.product_id;
++------------------------+----------+
+| product_name           | quantity |
++------------------------+----------+
+| Smartphone X           |        1 |
+| Smartphone X           |        1 |
+| Smartphone X           |        1 |
+| Smart Phone Case       |        2 |
+| Laptop Pro             |        1 |
+| Laptop Pro             |        1 |
+| Bluetooth Speaker      |        1 |
+| Bluetooth Speaker      |        2 |
+| Study Table            |        1 |
+| Office Chair           |        1 |
+| Cotton Shirt           |        2 |
+| Cotton Shirt           |        1 |
+| Running Shoes          |        1 |
+| Running Shoes          |        2 |
+| Smart Watch            |        1 |
+| Smart Watch            |        1 |
+| Wireless Phone Charger |        2 |
+| Wireless Phone Charger |        1 |
+| Water Bottle           |        3 |
+| Sofa                   |        1 |
+| Coffee Maker           |        1 |
+| Coffee Maker           |        2 |
+| Skin Care Set          |        2 |
+| Skin Care Set          |        1 |
+| Tablet S               |        1 |
++------------------------+----------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, s.sale_id, s.sale_date, s.quantity, s.total_amount
+    -> FROM customers c INNER JOIN sales s ON c.customer_id = s.customer_id;
++---------------+---------+------------+----------+--------------+
+| customer_name | sale_id | sale_date  | quantity | total_amount |
++---------------+---------+------------+----------+--------------+
+| Ananya Rao    |       1 | 2024-08-01 |        1 |     25999.00 |
+| Ananya Rao    |      11 | 2024-08-11 |        3 |      1197.00 |
+| Akhil Kumar   |       2 | 2024-08-02 |        2 |       998.00 |
+| Akhil Kumar   |      12 | 2024-08-12 |        1 |     32999.00 |
+| Rohan Das     |       3 | 2024-08-03 |        1 |     65999.00 |
+| Rohan Das     |      13 | 2024-08-13 |        1 |      4499.00 |
+| Priya Sharma  |       4 | 2024-08-04 |        1 |      3499.00 |
+| Priya Sharma  |      14 | 2024-08-14 |        2 |      3998.00 |
+| Anand Verma   |       5 | 2024-08-05 |        1 |      7999.00 |
+| Anand Verma   |      15 | 2024-08-15 |        1 |     18999.00 |
+| Meena Patel   |       6 | 2024-08-06 |        1 |      5999.00 |
+| Meena Patel   |      16 | 2024-09-01 |        1 |     25999.00 |
+| Aruna Singh   |       7 | 2024-08-07 |        2 |      2598.00 |
+| Aruna Singh   |      17 | 2024-09-02 |        1 |     65999.00 |
+| Karan Nair    |       8 | 2024-08-08 |        1 |      2999.00 |
+| Karan Nair    |      18 | 2024-09-03 |        2 |      6998.00 |
+| Sneha Reddy   |       9 | 2024-08-09 |        1 |      8999.00 |
+| Sneha Reddy   |      19 | 2024-09-04 |        1 |      1299.00 |
+| Manasa Rao    |      10 | 2024-08-10 |        2 |      3198.00 |
+| Manasa Rao    |      20 | 2024-09-05 |        2 |      5998.00 |
+| Sanjay Iyer   |      21 | 2024-09-06 |        1 |      8999.00 |
+| Divya Menon   |      22 | 2024-09-07 |        1 |      1599.00 |
+| Farhan Ali    |      23 | 2024-09-08 |        2 |      8998.00 |
+| Nisha Gupta   |      24 | 2024-09-09 |        1 |      1999.00 |
+| Vikram Joshi  |      25 | 2024-09-10 |        1 |     25999.00 |
++---------------+---------+------------+----------+--------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, p.product_name, s.total_amount
+    -> FROM sales s INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> INNER JOIN products p ON s.product_id = p.product_id;
++---------------+------------------------+--------------+
+| customer_name | product_name           | total_amount |
++---------------+------------------------+--------------+
+| Ananya Rao    | Smartphone X           |     25999.00 |
+| Ananya Rao    | Water Bottle           |      1197.00 |
+| Akhil Kumar   | Smart Phone Case       |       998.00 |
+| Akhil Kumar   | Sofa                   |     32999.00 |
+| Rohan Das     | Laptop Pro             |     65999.00 |
+| Rohan Das     | Coffee Maker           |      4499.00 |
+| Priya Sharma  | Bluetooth Speaker      |      3499.00 |
+| Priya Sharma  | Skin Care Set          |      3998.00 |
+| Anand Verma   | Study Table            |      7999.00 |
+| Anand Verma   | Tablet S               |     18999.00 |
+| Meena Patel   | Office Chair           |      5999.00 |
+| Meena Patel   | Smartphone X           |     25999.00 |
+| Aruna Singh   | Cotton Shirt           |      2598.00 |
+| Aruna Singh   | Laptop Pro             |     65999.00 |
+| Karan Nair    | Running Shoes          |      2999.00 |
+| Karan Nair    | Bluetooth Speaker      |      6998.00 |
+| Sneha Reddy   | Smart Watch            |      8999.00 |
+| Sneha Reddy   | Cotton Shirt           |      1299.00 |
+| Manasa Rao    | Wireless Phone Charger |      3198.00 |
+| Manasa Rao    | Running Shoes          |      5998.00 |
+| Sanjay Iyer   | Smart Watch            |      8999.00 |
+| Divya Menon   | Wireless Phone Charger |      1599.00 |
+| Farhan Ali    | Coffee Maker           |      8998.00 |
+| Nisha Gupta   | Skin Care Set          |      1999.00 |
+| Vikram Joshi  | Smartphone X           |     25999.00 |
++---------------+------------------------+--------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, p.product_name
+    -> FROM sales s INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> INNER JOIN products p ON s.product_id = p.product_id;
++---------------+------------------------+
+| customer_name | product_name           |
++---------------+------------------------+
+| Ananya Rao    | Smartphone X           |
+| Ananya Rao    | Water Bottle           |
+| Akhil Kumar   | Smart Phone Case       |
+| Akhil Kumar   | Sofa                   |
+| Rohan Das     | Laptop Pro             |
+| Rohan Das     | Coffee Maker           |
+| Priya Sharma  | Bluetooth Speaker      |
+| Priya Sharma  | Skin Care Set          |
+| Anand Verma   | Study Table            |
+| Anand Verma   | Tablet S               |
+| Meena Patel   | Office Chair           |
+| Meena Patel   | Smartphone X           |
+| Aruna Singh   | Cotton Shirt           |
+| Aruna Singh   | Laptop Pro             |
+| Karan Nair    | Running Shoes          |
+| Karan Nair    | Bluetooth Speaker      |
+| Sneha Reddy   | Smart Watch            |
+| Sneha Reddy   | Cotton Shirt           |
+| Manasa Rao    | Wireless Phone Charger |
+| Manasa Rao    | Running Shoes          |
+| Sanjay Iyer   | Smart Watch            |
+| Divya Menon   | Wireless Phone Charger |
+| Farhan Ali    | Coffee Maker           |
+| Nisha Gupta   | Skin Care Set          |
+| Vikram Joshi  | Smartphone X           |
++---------------+------------------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, s.sale_id, s.total_amount
+    -> FROM customers c LEFT JOIN sales s ON c.customer_id = s.customer_id;
++---------------+---------+--------------+
+| customer_name | sale_id | total_amount |
++---------------+---------+--------------+
+| Ananya Rao    |       1 |     25999.00 |
+| Ananya Rao    |      11 |      1197.00 |
+| Akhil Kumar   |       2 |       998.00 |
+| Akhil Kumar   |      12 |     32999.00 |
+| Rohan Das     |       3 |     65999.00 |
+| Rohan Das     |      13 |      4499.00 |
+| Priya Sharma  |       4 |      3499.00 |
+| Priya Sharma  |      14 |      3998.00 |
+| Anand Verma   |       5 |      7999.00 |
+| Anand Verma   |      15 |     18999.00 |
+| Meena Patel   |       6 |      5999.00 |
+| Meena Patel   |      16 |     25999.00 |
+| Aruna Singh   |       7 |      2598.00 |
+| Aruna Singh   |      17 |     65999.00 |
+| Karan Nair    |       8 |      2999.00 |
+| Karan Nair    |      18 |      6998.00 |
+| Sneha Reddy   |       9 |      8999.00 |
+| Sneha Reddy   |      19 |      1299.00 |
+| Manasa Rao    |      10 |      3198.00 |
+| Manasa Rao    |      20 |      5998.00 |
+| Sanjay Iyer   |      21 |      8999.00 |
+| Divya Menon   |      22 |      1599.00 |
+| Farhan Ali    |      23 |      8998.00 |
+| Nisha Gupta   |      24 |      1999.00 |
+| Vikram Joshi  |      25 |     25999.00 |
++---------------+---------+--------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, s.sale_id, s.quantity
+    -> FROM products p LEFT JOIN sales s ON p.product_id = s.product_id;
++------------------------+---------+----------+
+| product_name           | sale_id | quantity |
++------------------------+---------+----------+
+| Smartphone X           |       1 |        1 |
+| Smartphone X           |      16 |        1 |
+| Smartphone X           |      25 |        1 |
+| Smart Phone Case       |       2 |        2 |
+| Laptop Pro             |       3 |        1 |
+| Laptop Pro             |      17 |        1 |
+| Bluetooth Speaker      |       4 |        1 |
+| Bluetooth Speaker      |      18 |        2 |
+| Study Table            |       5 |        1 |
+| Office Chair           |       6 |        1 |
+| Cotton Shirt           |       7 |        2 |
+| Cotton Shirt           |      19 |        1 |
+| Running Shoes          |       8 |        1 |
+| Running Shoes          |      20 |        2 |
+| Smart Watch            |       9 |        1 |
+| Smart Watch            |      21 |        1 |
+| Wireless Phone Charger |      10 |        2 |
+| Wireless Phone Charger |      22 |        1 |
+| Water Bottle           |      11 |        3 |
+| Sofa                   |      12 |        1 |
+| Coffee Maker           |      13 |        1 |
+| Coffee Maker           |      23 |        2 |
+| Skin Care Set          |      14 |        2 |
+| Skin Care Set          |      24 |        1 |
+| Tablet S               |      15 |        1 |
++------------------------+---------+----------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT s.sale_id, s.total_amount, c.customer_name, c.city
+    -> FROM customers c RIGHT JOIN sales s ON c.customer_id = s.customer_id;
++---------+--------------+---------------+-----------+
+| sale_id | total_amount | customer_name | city      |
++---------+--------------+---------------+-----------+
+|       1 |     25999.00 | Ananya Rao    | Hyderabad |
+|       2 |       998.00 | Akhil Kumar   | Mysore    |
+|       3 |     65999.00 | Rohan Das     | Chennai   |
+|       4 |      3499.00 | Priya Sharma  | Mumbai    |
+|       5 |      7999.00 | Anand Verma   | Madurai   |
+|       6 |      5999.00 | Meena Patel   | Mysore    |
+|       7 |      2598.00 | Aruna Singh   | Bangalore |
+|       8 |      2999.00 | Karan Nair    | Chennai   |
+|       9 |      8999.00 | Sneha Reddy   | Mumbai    |
+|      10 |      3198.00 | Manasa Rao    | Mangalore |
+|      11 |      1197.00 | Ananya Rao    | Hyderabad |
+|      12 |     32999.00 | Akhil Kumar   | Mysore    |
+|      13 |      4499.00 | Rohan Das     | Chennai   |
+|      14 |      3998.00 | Priya Sharma  | Mumbai    |
+|      15 |     18999.00 | Anand Verma   | Madurai   |
+|      16 |     25999.00 | Meena Patel   | Mysore    |
+|      17 |     65999.00 | Aruna Singh   | Bangalore |
+|      18 |      6998.00 | Karan Nair    | Chennai   |
+|      19 |      1299.00 | Sneha Reddy   | Mumbai    |
+|      20 |      5998.00 | Manasa Rao    | Mangalore |
+|      21 |      8999.00 | Sanjay Iyer   | Hyderabad |
+|      22 |      1599.00 | Divya Menon   | Kochi     |
+|      23 |      8998.00 | Farhan Ali    | Bangalore |
+|      24 |      1999.00 | Nisha Gupta   | Pune      |
+|      25 |     25999.00 | Vikram Joshi  | Delhi     |
++---------+--------------+---------------+-----------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, p.product_name, p.category, s.quantity, s.payment_mode, s.total_amount
+    -> FROM sales s INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> INNER JOIN products p ON s.product_id = p.product_id;
++---------------+------------------------+-------------+----------+--------------+--------------+
+| customer_name | product_name           | category    | quantity | payment_mode | total_amount |
++---------------+------------------------+-------------+----------+--------------+--------------+
+| Ananya Rao    | Smartphone X           | Electronics |        1 | UPI          |     25999.00 |
+| Ananya Rao    | Water Bottle           | Home        |        3 | Cash         |      1197.00 |
+| Akhil Kumar   | Smart Phone Case       | Accessories |        2 | UPI          |       998.00 |
+| Akhil Kumar   | Sofa                   | Furniture   |        1 | Card         |     32999.00 |
+| Rohan Das     | Laptop Pro             | Electronics |        1 | UPI          |     65999.00 |
+| Rohan Das     | Coffee Maker           | Home        |        1 | UPI          |      4499.00 |
+| Priya Sharma  | Bluetooth Speaker      | Electronics |        1 | Cash         |      3499.00 |
+| Priya Sharma  | Skin Care Set          | Beauty      |        2 | Card         |      3998.00 |
+| Anand Verma   | Study Table            | Furniture   |        1 | Card         |      7999.00 |
+| Anand Verma   | Tablet S               | Electronics |        1 | UPI          |     18999.00 |
+| Meena Patel   | Office Chair           | Furniture   |        1 | UPI          |      5999.00 |
+| Meena Patel   | Smartphone X           | Electronics |        1 | Card         |     25999.00 |
+| Aruna Singh   | Cotton Shirt           | Clothing    |        2 | Cash         |      2598.00 |
+| Aruna Singh   | Laptop Pro             | Electronics |        1 | UPI          |     65999.00 |
+| Karan Nair    | Running Shoes          | Clothing    |        1 | UPI          |      2999.00 |
+| Karan Nair    | Bluetooth Speaker      | Electronics |        2 | Cash         |      6998.00 |
+| Sneha Reddy   | Smart Watch            | Electronics |        1 | Card         |      8999.00 |
+| Sneha Reddy   | Cotton Shirt           | Clothing    |        1 | UPI          |      1299.00 |
+| Manasa Rao    | Wireless Phone Charger | Electronics |        2 | UPI          |      3198.00 |
+| Manasa Rao    | Running Shoes          | Clothing    |        2 | Card         |      5998.00 |
+| Sanjay Iyer   | Smart Watch            | Electronics |        1 | UPI          |      8999.00 |
+| Divya Menon   | Wireless Phone Charger | Electronics |        1 | Cash         |      1599.00 |
+| Farhan Ali    | Coffee Maker           | Home        |        2 | Card         |      8998.00 |
+| Nisha Gupta   | Skin Care Set          | Beauty      |        1 | UPI          |      1999.00 |
+| Vikram Joshi  | Smartphone X           | Electronics |        1 | Card         |     25999.00 |
++---------------+------------------------+-------------+----------+--------------+--------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT product_id, product_name, category, stock_quantity, supplier FROM products;
++------------+------------------------+-------------+----------------+-------------------------+
+| product_id | product_name           | category    | stock_quantity | supplier                |
++------------+------------------------+-------------+----------------+-------------------------+
+|          1 | Smartphone X           | Electronics |             25 | TechWorld Supplies      |
+|          2 | Smart Phone Case       | Accessories |             35 | MobileTech Traders      |
+|          3 | Laptop Pro             | Electronics |              8 | TechWorld Supplies      |
+|          4 | Bluetooth Speaker      | Electronics |             18 | SoundTech India         |
+|          5 | Study Table            | Furniture   |             12 | Modern Furniture Co     |
+|          6 | Office Chair           | Furniture   |              7 | Modern Furniture Co     |
+|          7 | Cotton Shirt           | Clothing    |             40 | Fashion Hub             |
+|          8 | Running Shoes          | Clothing    |             15 | SportsTech Store        |
+|          9 | Smart Watch            | Electronics |              9 | TechWorld Supplies      |
+|         10 | Wireless Phone Charger | Electronics |             30 | MobileTech Traders      |
+|         11 | Water Bottle           | Home        |             60 | DailyNeeds Suppliers    |
+|         12 | Sofa                   | Furniture   |              4 | Modern Furniture Co     |
+|         13 | Coffee Maker           | Home        |             11 | HomeTech Supplies       |
+|         14 | Skin Care Set          | Beauty      |             20 | BeautyTech Distributors |
+|         15 | Tablet S               | Electronics |              6 | TechWorld Supplies      |
++------------+------------------------+-------------+----------------+-------------------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE stock_quantity < 10;
++------------+--------------+-------------+----------+----------------+---------------------+--------------------+---------------------+----------------+
+| product_id | product_name | category    | price    | stock_quantity | supplier            | product_added_date | discount_percentage | product_status |
++------------+--------------+-------------+----------+----------------+---------------------+--------------------+---------------------+----------------+
+|          3 | Laptop Pro   | Electronics | 72598.90 |              8 | TechWorld Supplies  | 2024-01-15         |                0.00 | Available      |
+|          6 | Office Chair | Furniture   |  5999.00 |              7 | Modern Furniture Co | 2024-02-12         |                0.00 | Available      |
+|          9 | Smart Watch  | Electronics |  9898.90 |              9 | TechWorld Supplies  | 2024-03-08         |                0.00 | Available      |
+|         12 | Sofa         | Furniture   | 32999.00 |              4 | Modern Furniture Co | 2024-04-01         |                0.00 | Available      |
+|         15 | Tablet S     | Electronics | 20898.90 |              6 | TechWorld Supplies  | 2024-05-01         |                0.00 | Available      |
++------------+--------------+-------------+----------+----------------+---------------------+--------------------+---------------------+----------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT category, COUNT(*) AS product_count FROM products GROUP BY category;
++-------------+---------------+
+| category    | product_count |
++-------------+---------------+
+| Electronics |             6 |
+| Accessories |             1 |
+| Furniture   |             3 |
+| Clothing    |             2 |
+| Home        |             2 |
+| Beauty      |             1 |
++-------------+---------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT product_name, price FROM products ORDER BY price DESC LIMIT 1;
++--------------+----------+
+| product_name | price    |
++--------------+----------+
+| Laptop Pro   | 72598.90 |
++--------------+----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT product_name, price FROM products ORDER BY price ASC LIMIT 1;
++--------------+--------+
+| product_name | price  |
++--------------+--------+
+| Water Bottle | 399.00 |
++--------------+--------+
+1 row in set (0.00 sec)
+
+mysql> SELECT * FROM customers;
++-------------+---------------+--------------------------+-----------+-----+-------------------+---------------+
+| customer_id | customer_name | email                    | city      | age | registration_date | mobile_number |
++-------------+---------------+--------------------------+-----------+-----+-------------------+---------------+
+|           1 | Ananya Rao    | ananya.new@example.com   | Hyderabad |  22 | 2024-01-12        | NULL          |
+|           2 | Akhil Kumar   | akhil.kumar@example.com  | Mysore    |  25 | 2024-01-20        | NULL          |
+|           3 | Rohan Das     | rohan.das@example.com    | Chennai   |  28 | 2024-02-02        | NULL          |
+|           4 | Priya Sharma  | priya.sharma@example.com | Mumbai    |  21 | 2024-02-15        | NULL          |
+|           5 | Anand Verma   | anand.verma@example.com  | Madurai   |  30 | 2024-03-01        | NULL          |
+|           6 | Meena Patel   | meena.patel@example.com  | Mysore    |  24 | 2024-03-10        | NULL          |
+|           7 | Aruna Singh   | aruna.singh@example.com  | Bangalore |  27 | 2024-03-18        | NULL          |
+|           8 | Karan Nair    | karan.nair@example.com   | Chennai   |  19 | 2024-04-05        | NULL          |
+|           9 | Sneha Reddy   | sneha.reddy@example.com  | Mumbai    |  29 | 2024-04-15        | NULL          |
+|          10 | Manasa Rao    | manasa.rao@example.com   | Mangalore |  23 | 2024-05-02        | NULL          |
+|          11 | Sanjay Iyer   | sanjay.iyer@example.com  | Hyderabad |  31 | 2024-05-15        | NULL          |
+|          12 | Divya Menon   | divya.menon@example.com  | Kochi     |  26 | 2024-06-01        | NULL          |
+|          13 | Farhan Ali    | farhan.ali@example.com   | Bangalore |  24 | 2024-06-12        | NULL          |
+|          14 | Nisha Gupta   | nisha.gupta@example.com  | Pune      |  20 | 2024-07-01        | NULL          |
+|          15 | Vikram Joshi  | vikram.joshi@example.com | Delhi     |  32 | 2024-07-15        | NULL          |
++-------------+---------------+--------------------------+-----------+-----+-------------------+---------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT s.sale_id, c.customer_name, p.product_name, s.quantity, s.total_amount, s.payment_mode, s.sale_date
+    -> FROM sales s INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> INNER JOIN products p ON s.product_id = p.product_id;
++---------+---------------+------------------------+----------+--------------+--------------+------------+
+| sale_id | customer_name | product_name           | quantity | total_amount | payment_mode | sale_date  |
++---------+---------------+------------------------+----------+--------------+--------------+------------+
+|       1 | Ananya Rao    | Smartphone X           |        1 |     25999.00 | UPI          | 2024-08-01 |
+|      11 | Ananya Rao    | Water Bottle           |        3 |      1197.00 | Cash         | 2024-08-11 |
+|       2 | Akhil Kumar   | Smart Phone Case       |        2 |       998.00 | UPI          | 2024-08-02 |
+|      12 | Akhil Kumar   | Sofa                   |        1 |     32999.00 | Card         | 2024-08-12 |
+|       3 | Rohan Das     | Laptop Pro             |        1 |     65999.00 | UPI          | 2024-08-03 |
+|      13 | Rohan Das     | Coffee Maker           |        1 |      4499.00 | UPI          | 2024-08-13 |
+|       4 | Priya Sharma  | Bluetooth Speaker      |        1 |      3499.00 | Cash         | 2024-08-04 |
+|      14 | Priya Sharma  | Skin Care Set          |        2 |      3998.00 | Card         | 2024-08-14 |
+|       5 | Anand Verma   | Study Table            |        1 |      7999.00 | Card         | 2024-08-05 |
+|      15 | Anand Verma   | Tablet S               |        1 |     18999.00 | UPI          | 2024-08-15 |
+|       6 | Meena Patel   | Office Chair           |        1 |      5999.00 | UPI          | 2024-08-06 |
+|      16 | Meena Patel   | Smartphone X           |        1 |     25999.00 | Card         | 2024-09-01 |
+|       7 | Aruna Singh   | Cotton Shirt           |        2 |      2598.00 | Cash         | 2024-08-07 |
+|      17 | Aruna Singh   | Laptop Pro             |        1 |     65999.00 | UPI          | 2024-09-02 |
+|       8 | Karan Nair    | Running Shoes          |        1 |      2999.00 | UPI          | 2024-08-08 |
+|      18 | Karan Nair    | Bluetooth Speaker      |        2 |      6998.00 | Cash         | 2024-09-03 |
+|       9 | Sneha Reddy   | Smart Watch            |        1 |      8999.00 | Card         | 2024-08-09 |
+|      19 | Sneha Reddy   | Cotton Shirt           |        1 |      1299.00 | UPI          | 2024-09-04 |
+|      10 | Manasa Rao    | Wireless Phone Charger |        2 |      3198.00 | UPI          | 2024-08-10 |
+|      20 | Manasa Rao    | Running Shoes          |        2 |      5998.00 | Card         | 2024-09-05 |
+|      21 | Sanjay Iyer   | Smart Watch            |        1 |      8999.00 | UPI          | 2024-09-06 |
+|      22 | Divya Menon   | Wireless Phone Charger |        1 |      1599.00 | Cash         | 2024-09-07 |
+|      23 | Farhan Ali    | Coffee Maker           |        2 |      8998.00 | Card         | 2024-09-08 |
+|      24 | Nisha Gupta   | Skin Care Set          |        1 |      1999.00 | UPI          | 2024-09-09 |
+|      25 | Vikram Joshi  | Smartphone X           |        1 |     25999.00 | Card         | 2024-09-10 |
++---------+---------------+------------------------+----------+--------------+--------------+------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT SUM(total_amount) AS total_revenue FROM sales;
++---------------+
+| total_revenue |
++---------------+
+|     343866.00 |
++---------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT payment_mode, COUNT(*) AS transactions, SUM(total_amount) AS revenue
+    -> FROM sales GROUP BY payment_mode;
++--------------+--------------+-----------+
+| payment_mode | transactions | revenue   |
++--------------+--------------+-----------+
+| UPI          |           12 | 206986.00 |
+| Cash         |            5 |  15891.00 |
+| Card         |            8 | 120989.00 |
++--------------+--------------+-----------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, SUM(s.quantity) AS quantity_sold
+    -> FROM products p INNER JOIN sales s ON p.product_id = s.product_id
+    -> GROUP BY p.product_id, p.product_name ORDER BY quantity_sold DESC;
++------------------------+---------------+
+| product_name           | quantity_sold |
++------------------------+---------------+
+| Smartphone X           |             3 |
+| Bluetooth Speaker      |             3 |
+| Cotton Shirt           |             3 |
+| Running Shoes          |             3 |
+| Wireless Phone Charger |             3 |
+| Water Bottle           |             3 |
+| Coffee Maker           |             3 |
+| Skin Care Set          |             3 |
+| Smart Phone Case       |             2 |
+| Laptop Pro             |             2 |
+| Smart Watch            |             2 |
+| Study Table            |             1 |
+| Office Chair           |             1 |
+| Sofa                   |             1 |
+| Tablet S               |             1 |
++------------------------+---------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, SUM(s.total_amount) AS purchase_total
+    -> FROM customers c LEFT JOIN sales s ON c.customer_id = s.customer_id
+    -> GROUP BY c.customer_id, c.customer_name ORDER BY purchase_total DESC;
++---------------+----------------+
+| customer_name | purchase_total |
++---------------+----------------+
+| Rohan Das     |       70498.00 |
+| Aruna Singh   |       68597.00 |
+| Akhil Kumar   |       33997.00 |
+| Meena Patel   |       31998.00 |
+| Ananya Rao    |       27196.00 |
+| Anand Verma   |       26998.00 |
+| Vikram Joshi  |       25999.00 |
+| Sneha Reddy   |       10298.00 |
+| Karan Nair    |        9997.00 |
+| Manasa Rao    |        9196.00 |
+| Sanjay Iyer   |        8999.00 |
+| Farhan Ali    |        8998.00 |
+| Priya Sharma  |        7497.00 |
+| Nisha Gupta   |        1999.00 |
+| Divya Menon   |        1599.00 |
++---------------+----------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, SUM(s.total_amount) AS revenue
+    -> FROM products p INNER JOIN sales s ON p.product_id = s.product_id
+    -> GROUP BY p.product_id, p.product_name ORDER BY revenue DESC LIMIT 1;
++--------------+-----------+
+| product_name | revenue   |
++--------------+-----------+
+| Laptop Pro   | 131998.00 |
++--------------+-----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT c.customer_name, s.sale_id, s.total_amount
+    -> FROM customers c INNER JOIN sales s ON c.customer_id = s.customer_id
+    -> ORDER BY s.total_amount DESC LIMIT 1;
++---------------+---------+--------------+
+| customer_name | sale_id | total_amount |
++---------------+---------+--------------+
+| Rohan Das     |       3 |     65999.00 |
++---------------+---------+--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT p.product_name FROM products p LEFT JOIN sales s ON p.product_id = s.product_id WHERE s.sale_id IS NULL;
+Empty set (0.00 sec)
+
+mysql> SELECT c.customer_name FROM customers c LEFT JOIN sales s ON c.customer_id = s.customer_id WHERE s.sale_id IS NULL;
+Empty set (0.00 sec)
+
+mysql> SELECT p.category, SUM(s.total_amount) AS revenue
+    -> FROM products p INNER JOIN sales s ON p.product_id = s.product_id
+    -> GROUP BY p.category ORDER BY revenue DESC LIMIT 1;
++-------------+-----------+
+| category    | revenue   |
++-------------+-----------+
+| Electronics | 262286.00 |
++-------------+-----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE stock_quantity < 5;
++------------+--------------+-----------+----------+----------------+---------------------+--------------------+---------------------+----------------+
+| product_id | product_name | category  | price    | stock_quantity | supplier            | product_added_date | discount_percentage | product_status |
++------------+--------------+-----------+----------+----------------+---------------------+--------------------+---------------------+----------------+
+|         12 | Sofa         | Furniture | 32999.00 |              4 | Modern Furniture Co | 2024-04-01         |                0.00 | Available      |
++------------+--------------+-----------+----------+----------------+---------------------+--------------------+---------------------+----------------+
+1 row in set (0.00 sec)
+
+mysql> ^C
+mysql> SELECT payment_mode, SUM(total_amount) AS revenue FROM sales GROUP BY payment_mode;
++--------------+-----------+
+| payment_mode | revenue   |
++--------------+-----------+
+| UPI          | 206986.00 |
+| Cash         |  15891.00 |
+| Card         | 120989.00 |
++--------------+-----------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, SUM(s.quantity) AS quantity_sold
+    -> FROM products p INNER JOIN sales s ON p.product_id = s.product_id
+    -> GROUP BY p.product_id, p.product_name ORDER BY quantity_sold DESC LIMIT 5;
++------------------------+---------------+
+| product_name           | quantity_sold |
++------------------------+---------------+
+| Smartphone X           |             3 |
+| Wireless Phone Charger |             3 |
+| Bluetooth Speaker      |             3 |
+| Running Shoes          |             3 |
+| Cotton Shirt           |             3 |
++------------------------+---------------+
+5 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT c.customer_name, COUNT(DISTINCT s.product_id) AS different_products
+    -> FROM customers c INNER JOIN sales s ON c.customer_id = s.customer_id
+    -> GROUP BY c.customer_id, c.customer_name HAVING COUNT(DISTINCT s.product_id) > 1;
++---------------+--------------------+
+| customer_name | different_products |
++---------------+--------------------+
+| Ananya Rao    |                  2 |
+| Akhil Kumar   |                  2 |
+| Rohan Das     |                  2 |
+| Priya Sharma  |                  2 |
+| Anand Verma   |                  2 |
+| Meena Patel   |                  2 |
+| Aruna Singh   |                  2 |
+| Karan Nair    |                  2 |
+| Sneha Reddy   |                  2 |
+| Manasa Rao    |                  2 |
++---------------+--------------------+
+10 rows in set (0.01 sec)
+
+mysql> SELECT YEAR(sale_date) AS sales_year, MONTH(sale_date) AS sales_month,
+    ->        COUNT(*) AS transactions, SUM(quantity) AS quantity_sold, SUM(total_amount) AS monthly_revenue
+    -> FROM sales GROUP BY YEAR(sale_date), MONTH(sale_date)
+    -> ORDER BY sales_year, sales_month;
++------------+-------------+--------------+---------------+-----------------+
+| sales_year | sales_month | transactions | quantity_sold | monthly_revenue |
++------------+-------------+--------------+---------------+-----------------+
+|       2024 |           8 |           15 |            21 |       189979.00 |
+|       2024 |           9 |           10 |            13 |       153887.00 |
++------------+-------------+--------------+---------------+-----------------+
+2 rows in set (0.00 sec)
+
+mysql>
